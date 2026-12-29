@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06102d">
+  <meta name="description" content="LKSEARCH - Search Every Video">
+  <title>LKSEARCH — Search Every Video</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/icon-512.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;color:#f7fbff;background:radial-gradient(ellipse at 50% 0%,#102e75 0,#071638 45%,#030817 100%);font-family:Arial,Helvetica,sans-serif}
+    header{display:flex;align-items:center;gap:12px;padding:18px 7%;border-bottom:1px solid #173b80;background:#050d23}
+    header img{width:54px;height:54px;border-radius:14px;object-fit:cover} .brand{font-size:25px;font-weight:800;letter-spacing:.5px}.brand span{color:#08cfff}
+    main{width:min(760px,92%);margin:60px auto;text-align:center} .hero-logo{width:132px;height:132px;border-radius:28px;box-shadow:0 0 30px #007bff77;object-fit:cover}
+    h1{font-size:clamp(34px,7vw,54px);margin:20px 0 8px}.blue{color:#12cfff} .tag{font-size:20px;color:#c8d9ff;margin:0 0 12px}.desc{color:#9fb4db;margin-bottom:30px}
+    .search{display:flex;gap:8px;padding:8px;background:#fff;border-radius:18px;max-width:650px;margin:0 auto 24px;box-shadow:0 0 24px #007bff44}
+    input{min-width:0;flex:1;border:0;outline:0;padding:12px 14px;font-size:16px;color:#101a32;border-radius:12px}
+    button{border:0;border-radius:13px;padding:13px 18px;font-weight:700;font-size:15px;cursor:pointer;background:#087ff5;color:#fff}
+    .voice-btn{background:#102957;border:1px solid #1687ef;min-width:54px;padding:12px;font-size:20px}
+    .voice-btn.listening{background:#b42335;border-color:#ff7181;box-shadow:0 0 16px #ff405577}
+    .voice-note{min-height:20px;color:#9fc7ff;font-size:13px;margin:8px 0 0}
+    .history{max-width:650px;margin:22px auto 0;text-align:left;padding:16px;border:1px solid #17477f;border-radius:16px;background:#071936cc}
+    .history-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .history-head strong{font-size:16px}.clear-history{padding:7px 10px;font-size:12px;background:#142b52;border:1px solid #28558e}
+    .history-list{display:flex;flex-wrap:wrap;gap:8px}.history-item{padding:8px 12px;font-size:13px;background:#102957;border:1px solid #1d5b9e;border-radius:20px;max-width:100%;overflow-wrap:anywhere}
+    .empty-history{color:#91a9d0;font-size:13px;margin:4px 0}
+    .favorites{max-width:650px;margin:14px auto 0;text-align:left;padding:16px;border:1px solid #17477f;border-radius:16px;background:#071936cc}
+    .favorites-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+    .favorites-list{display:flex;flex-wrap:wrap;gap:8px}.favorite-item{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#102957;border:1px solid #1d5b9e;border-radius:20px;max-width:100%}
+    .favorite-search{padding:5px 7px;background:transparent;color:#fff;font-size:13px;text-align:left;overflow-wrap:anywhere}
+    .favorite-remove{padding:4px 7px;background:#24395d;color:#ffd6dc;font-size:12px}
+    .save-favorite{background:#102957;border:1px solid #1765bd;white-space:nowrap}
+    .empty-favorites{color:#91a9d0;font-size:13px;margin:4px 0}
+    .language-toggle{margin:0 auto 18px;display:flex;justify-content:center;gap:8px}
+    .language-toggle button{padding:8px 16px;background:#102957;border:1px solid #1765bd;color:#dceaff}
+    .language-toggle button.active{background:#087ff5;border-color:#42b5ff;color:#fff}
+    .splash-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:radial-gradient(ellipse at 50% 35%,#123b91 0,#071638 52%,#030817 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+    .splash-screen.hide{opacity:0;visibility:hidden;pointer-events:none}
+    .splash-screen img{width:142px;height:142px;border-radius:30px;object-fit:cover;box-shadow:0 0 34px #008cff99}
+    .splash-name{font-size:clamp(34px,9vw,48px);font-weight:900;letter-spacing:1px}
+    .splash-name span{color:#12cfff}
+    .splash-subtitle{font-size:15px;color:#c8d9ff;letter-spacing:.4px}
+    .splash-loader{width:42px;height:4px;border-radius:5px;background:#254477;overflow:hidden;margin-top:10px}
+    .splash-loader:after{content:"";display:block;width:45%;height:100%;border-radius:5px;background:#13c7ff;animation:splash-load 1s ease-in-out infinite alternate}
+    @keyframes splash-load{from{transform:translateX(0)}to{transform:translateX(125%)}}
+    @media(prefers-reduced-motion:reduce){.splash-screen{transition:none}.splash-loader:after{animation:none}}
+    .theme-toggle{margin:0 auto 18px;display:flex;justify-content:center}
+    .theme-toggle button{padding:9px 16px;background:#102957;border:1px solid #1765bd;color:#eaf4ff}
+    body.light{color:#17233d;background:radial-gradient(ellipse at 50% 0%,#e5f2ff 0,#f4f8ff 48%,#e8effb 100%)}
+    body.light header{background:#fff;border-bottom-color:#c5d8f2}
+    body.light .tag,body.light .desc,body.light footer,body.light .voice-note{color:#405777}
+    body.light .history,body.light .favorites{background:#fff;border-color:#bfd2ed;box-shadow:0 5px 20px #5276a51a}
+    body.light .history-item,body.light .favorite-item{background:#eaf3ff;border-color:#b5d0f3;color:#17233d}
+    body.light .favorite-search{color:#17233d}
+    body.light .favorite-remove,body.light .clear-history,body.light .save-favorite{background:#dceaff;color:#17345d;border-color:#a9c6ee}
+    body.light .platforms button{background:#eaf3ff;color:#17345d;border-color:#a9c6ee}
+    body.light .platforms button:hover{background:#d6e8ff}
+    body.light .language-toggle button,body.light .theme-toggle button{background:#eaf3ff;color:#17345d;border-color:#a9c6ee}
+    body.light .language-toggle button.active{background:#087ff5;color:#fff;border-color:#087ff5}
+    body.light .voice-btn{background:#eaf3ff;color:#17345d;border-color:#a9c6ee}
+    .platforms{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.platforms button{background:#0a1d46;border:1px solid #1765bd;min-width:125px}.platforms button:hover{background:#0756a7}
+    footer{margin-top:42px;color:#9db3dc;font-size:14px}
+    @media(max-width:480px){main{margin:38px auto}.search{flex-direction:column}.search button{width:100%}.platforms button{flex:1 1 42%}}
+  </style>
+</head>
+<body>
+<div class="splash-screen" id="splashScreen" aria-label="LKSEARCH starting">
+  <img src="/icon-512.png" alt="LKSEARCH">
+  <div class="splash-name">LK<span>SEARCH</span></div>
+  <div class="splash-subtitle">Search Every Video</div>
+  <div class="splash-loader" aria-hidden="true"></div>
+</div>
+<header><img src="/icon-192.png" alt="LKSEARCH logo"><div class="brand">LK<span>SEARCH</span></div></header>
+<main>
+  <div class="language-toggle" aria-label="Choose language">
+    <button type="button" id="langEn" class="active">English</button>
+    <button type="button" id="langSi">සිංහල</button>
+  </div>
+  <div class="theme-toggle">
+    <button type="button" id="themeToggle" aria-pressed="false">☀️ Light Mode</button>
+  </div>
+  <img class="hero-logo" src="/icon-512.png" alt="LKSEARCH app logo">
+  <h1>LK<span class="blue">SEARCH</span></h1>
+  <p class="tag" data-i18n="tag">Search Every Video</p>
+  <p class="desc" data-i18n="desc">Find videos from across the internet</p>
+  <form class="search" id="searchForm">
+    <input id="query" type="search" placeholder="Search any video..." data-i18n-placeholder="placeholder" aria-label="Search any video" required>
+    <button class="voice-btn" id="voiceBtn" type="button" aria-label="Voice search" title="Voice search">🎤</button>
+    <button type="submit" data-i18n="searchButton">⌕ Search Videos</button>
+  </form>
+  <p class="voice-note" id="voiceNote"><span data-i18n="voiceHint">Tap 🎤 and speak to search by voice.</span></p>
+  <div class="platforms">
+    <button data-platform="all"><span data-i18n="allPlatforms">🌐 All Platforms</span></button>
+    <button data-platform="youtube" data-i18n="youtube">▶ YouTube</button>
+    <button data-platform="tiktok" data-i18n="tiktok">♪ TikTok</button>
+    <button data-platform="facebook" data-i18n="facebook">ⓕ Facebook</button>
+    <button data-platform="instagram" data-i18n="instagram">◎ Instagram</button>
+    <button data-platform="vimeo" data-i18n="vimeo">▷ Vimeo</button>
+    <button data-platform="dailymotion" data-i18n="dailymotion">▶ Dailymotion</button>
+  </div>
+  <section class="favorites" aria-label="Favorite searches">
+    <div class="favorites-head">
+      <strong><span data-i18n="favoritesTitle">❤️ Favorite Searches</span></strong>
+      <button class="save-favorite" id="saveFavorite" type="button" data-i18n="saveCurrent">＋ Save current</button>
+    </div>
+    <div class="favorites-list" id="favoritesList"></div>
+  </section>
+  <section class="history" aria-label="Recent searches">
+    <div class="history-head">
+      <strong><span data-i18n="recentTitle">🕘 Recent Searches</span></strong>
+      <button class="clear-history" id="clearHistory" type="button" data-i18n="clear">Clear</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </section>
+  <section class="notify" id="alerts"><h2>🔔 New video alerts</h2><p>Follow a public YouTube channel to receive alerts when it publishes a new video. Enter its Channel ID (starts with UC...). Notifications require permission and an HTTPS website.</p><input id="channelId" placeholder="YouTube Channel ID (UC...)" aria-label="YouTube Channel ID"><button id="enableNotifications" type="button">Enable notifications</button><p class="status" id="notifyStatus" role="status"></p></section>
+  <footer><span data-i18n="footerTag">Discover. Watch. Enjoy.</span><br><br><span data-i18n="footerNote">Some platforms may require sign-in.</span></footer>
+</main>
+<script>
+const splashScreen=document.getElementById('splashScreen');
+window.addEventListener('load',()=>setTimeout(()=>splashScreen.classList.add('hide'),1700));
+setTimeout(()=>splashScreen.classList.add('hide'),3500);
+let currentLanguage='en';
+const translations={
+ en:{
+  tag:'Search Every Video',desc:'Find videos from across the internet',
+  placeholder:'Search any video...',searchButton:'⌕ Search Videos',
+  voiceHint:'Tap 🎤 and speak to search by voice.',
+  allPlatforms:'🌐 All Platforms',youtube:'▶ YouTube',tiktok:'♪ TikTok',
+  facebook:'ⓕ Facebook',instagram:'◎ Instagram',vimeo:'▷ Vimeo',dailymotion:'▶ Dailymotion',
+  favoritesTitle:'❤️ Favorite Searches',saveCurrent:'＋ Save current',
+  recentTitle:'🕘 Recent Searches',clear:'Clear',
+  footerTag:'Discover. Watch. Enjoy.',footerNote:'Some platforms may require sign-in.',
+  emptyRecent:'Your recent searches will appear here.',
+  emptyFavorites:'Save a search phrase here for quick access.',
+  voiceListening:'Listening… speak now.',
+  voiceDenied:'Allow microphone access in Chrome to use voice search.',
+  voiceUnsupported:'Voice search is not supported by this browser. Try updating Chrome.',
+  voiceAlready:'Voice search is already listening. Please try again.',
+  typeFirst:'Type or speak a search phrase first, then tap Save current.',
+  alreadySaved:'That search is already in Favorites.',
+  saved:'Saved to Favorites: ',
+  lightMode:'☀️ Light Mode',darkMode:'🌙 Dark Mode'
+ },
+ si:{
+  tag:'සියලුම වීඩියෝ සොයන්න',desc:'අන්තර්ජාලය පුරා වීඩියෝ සොයන්න',
+  placeholder:'වීඩියෝවක් සොයන්න...',searchButton:'⌕ වීඩියෝ සොයන්න',
+  voiceHint:'🎤 ඔබා කතා කර වීඩියෝව සොයන්න.',
+  allPlatforms:'🌐 සියලුම වේදිකා',youtube:'▶ යූටියුබ්',tiktok:'♪ ටික්ටොක්',
+  facebook:'ⓕ ෆේස්බුක්',instagram:'◎ ඉන්ස්ටග්‍රෑම්',vimeo:'▷ විමියෝ',dailymotion:'▶ Dailymotion',
+  favoritesTitle:'❤️ කැමති සෙවීම්',saveCurrent:'＋ දැන් Save කරන්න',
+  recentTitle:'🕘 මෑත සෙවීම්',clear:'මකන්න',
+  footerTag:'සොයන්න. නරඹන්න. විනෝද වන්න.',footerNote:'සමහර වෙබ් අඩවි සඳහා Login වීමට සිදුවිය හැක.',
+  emptyRecent:'ඔබ සෙවූ වචන මෙහි පෙන්වයි.',
+  emptyFavorites:'ඉක්මනින් නැවත සෙවීමට වචනයක් මෙහි Save කරන්න.',
+  voiceListening:'සවන් දෙමින්… දැන් කතා කරන්න.',
+  voiceDenied:'Voice Search සඳහා Chrome Microphone අවසරය ලබා දෙන්න.',
+  voiceUnsupported:'මෙම Browser එක Voice Search සඳහා සහාය නොදක්වයි. Chrome Update කරන්න.',
+  voiceAlready:'Voice Search දැනටමත් ක්‍රියාත්මකයි. නැවත උත්සාහ කරන්න.',
+  typeFirst:'මුලින් සෙවීමට වචනයක් ලියන්න හෝ කතා කරන්න.',
+  alreadySaved:'මෙම සෙවුම දැනටමත් Favorites තුළ ඇත.',
+  saved:'Favorites වෙත Save කළා: ',
+  lightMode:'☀️ Light Mode',darkMode:'🌙 Dark Mode'
+ }
+};
+function t(key){return translations[currentLanguage][key]||translations.en[key]||key}
+function applyLanguage(lang){
+ currentLanguage=lang;
+ document.documentElement.lang=lang==='si'?'si':'en';
+ document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+ document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{el.placeholder=t(el.dataset.i18nPlaceholder)});
+ document.getElementById('langEn').classList.toggle('active',lang==='en');
+ document.getElementById('langSi').classList.toggle('active',lang==='si');
+ document.getElementById('langEn').setAttribute('aria-pressed',String(lang==='en'));
+ document.getElementById('langSi').setAttribute('aria-pressed',String(lang==='si'));
+ const note=document.getElementById('voiceNote');
+ if(note) note.textContent=t('voiceHint');
+ if(window.lkRenderHistory) window.lkRenderHistory();
+ if(window.lkRenderFavorites) window.lkRenderFavorites();
+ if(window.lkApplyThemeLabel) window.lkApplyThemeLabel();
+}
+document.getElementById('langEn').addEventListener('click',()=>applyLanguage('en'));
+document.getElementById('langSi').addEventListener('click',()=>applyLanguage('si'));
+const themeKey='lksearch_theme_preference_v1';
+function applyTheme(theme){
+ const light=theme==='light';
+ document.body.classList.toggle('light',light);
+ const btn=document.getElementById('themeToggle');
+ btn.textContent=light?t('darkMode'):t('lightMode');
+ btn.setAttribute('aria-pressed',String(light));
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta) meta.content=light?'#eaf3ff':'#06102d';
+ try{localStorage.setItem(themeKey,theme)}catch(e){}
+}
+document.getElementById('themeToggle').addEventListener('click',()=>{
+ applyTheme(document.body.classList.contains('light')?'dark':'light');
+});
+window.lkApplyThemeLabel=()=>{
+ const light=document.body.classList.contains('light');
+ document.getElementById('themeToggle').textContent=light?t('darkMode'):t('lightMode');
+};
+let selected='all';
+const voiceBtn=document.getElementById('voiceBtn');
+const voiceNote=document.getElementById('voiceNote');
+const SpeechRecognition=window.SpeechRecognition || window.webkitSpeechRecognition;
+if(SpeechRecognition){
+ const recognition=new SpeechRecognition();
+ recognition.lang=currentLanguage==='si'?'si-LK':'en-US';
+ recognition.interimResults=false;
+ recognition.maxAlternatives=1;
+ voiceBtn.addEventListener('click',()=>{
+  try{
+   recognition.start();
+   voiceBtn.classList.add('listening');
+   recognition.lang=currentLanguage==='si'?'si-LK':'en-US';
+   voiceNote.textContent=t('voiceListening');
+  }catch(err){voiceNote.textContent=t('voiceAlready');}
+ });
+ recognition.onresult=(event)=>{
+  const spoken=event.results[0][0].transcript;
+  document.getElementById('query').value=spoken;
+  voiceNote.textContent='Heard: '+spoken;
+ };
+ recognition.onerror=(event)=>{
+  voiceNote.textContent=event.error==='not-allowed'?t('voiceDenied'):(currentLanguage==='si'?'Voice Search ආරම්භ කළ නොහැක. නැවත උත්සාහ කරන්න.':'Voice search could not start. Please try again.');
+ };
+ recognition.onend=()=>voiceBtn.classList.remove('listening');
+}else{
+ voiceBtn.disabled=true;
+ voiceNote.textContent=t('voiceUnsupported');
+}
+const historyKey='lksearch_recent_searches_v1';
+function readHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]').filter(x=>typeof x==='string')}catch(e){return []}}
+function renderHistory(){
+ const list=document.getElementById('historyList');
+ const items=readHistory();
+ list.innerHTML='';
+ if(!items.length){list.innerHTML='<p class="empty-history">'+t('emptyRecent')+'</p>';return}
+ items.forEach(item=>{
+  const b=document.createElement('button');
+  b.type='button'; b.className='history-item'; b.textContent=item;
+  b.addEventListener('click',()=>{document.getElementById('query').value=item;search()});
+  list.appendChild(b);
+ });
+}
+function saveHistory(q){
+ const items=readHistory().filter(x=>x.toLowerCase()!==q.toLowerCase());
+ items.unshift(q);
+ try{localStorage.setItem(historyKey,JSON.stringify(items.slice(0,10)))}catch(e){}
+ renderHistory();
+}
+document.getElementById('clearHistory').addEventListener('click',()=>{
+ try{localStorage.removeItem(historyKey)}catch(e){}
+ renderHistory();
+});
+window.lkRenderHistory=renderHistory;
+renderHistory();
+const favoritesKey='lksearch_favorite_searches_v1';
+function readFavorites(){try{return JSON.parse(localStorage.getItem(favoritesKey)||'[]').filter(x=>typeof x==='string')}catch(e){return []}}
+function renderFavorites(){
+ const list=document.getElementById('favoritesList');
+ const items=readFavorites();
+ list.innerHTML='';
+ if(!items.length){list.innerHTML='<p class="empty-favorites">'+t('emptyFavorites')+'</p>';return}
+ items.forEach(item=>{
+  const wrap=document.createElement('div'); wrap.className='favorite-item';
+  const open=document.createElement('button'); open.type='button'; open.className='favorite-search'; open.textContent=item;
+  open.addEventListener('click',()=>{document.getElementById('query').value=item;search()});
+  const remove=document.createElement('button'); remove.type='button'; remove.className='favorite-remove'; remove.textContent='✕'; remove.setAttribute('aria-label','Remove favorite');
+  remove.addEventListener('click',()=>{
+   const next=readFavorites().filter(x=>x!==item);
+   try{localStorage.setItem(favoritesKey,JSON.stringify(next))}catch(e){}
+   renderFavorites();
+  });
+  wrap.append(open,remove); list.appendChild(wrap);
+ });
+}
+document.getElementById('saveFavorite').addEventListener('click',()=>{
+ const q=document.getElementById('query').value.trim();
+ if(!q){voiceNote.textContent=t('typeFirst');document.getElementById('query').focus();return}
+ const items=readFavorites();
+ if(items.some(x=>x.toLowerCase()===q.toLowerCase())){voiceNote.textContent=t('alreadySaved');return}
+ items.unshift(q);
+ try{localStorage.setItem(favoritesKey,JSON.stringify(items.slice(0,20)))}catch(e){}
+ renderFavorites();
+ voiceNote.textContent=t('saved')+q;
+});
+window.lkRenderFavorites=renderFavorites;
+renderFavorites();
+applyLanguage('en');
+let savedTheme='dark';
+try{savedTheme=localStorage.getItem(themeKey)||'dark'}catch(e){}
+applyTheme(savedTheme);
+document.querySelectorAll('[data-platform]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.platform;search()}));
+document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();search()});
+function search(){
+ const q=document.getElementById('query').value.trim(); if(!q){document.getElementById('query').focus();return}
+ saveHistory(q);
+ const enc=encodeURIComponent(q);
+ const urls={
+  all:['https://www.google.com/search?tbm=vid&q='+enc,'https://www.youtube.com/results?search_query='+enc,'https://www.tiktok.com/search?q='+enc,'https://www.facebook.com/search/videos/?q='+enc,'https://www.instagram.com/explore/search/keyword/?q='+enc,'https://vimeo.com/search?q='+enc],
+  youtube:['https://www.youtube.com/results?search_query='+enc],
+  tiktok:['https://www.tiktok.com/search?q='+enc],
+  facebook:['https://www.facebook.com/search/videos/?q='+enc],
+  instagram:['https://www.google.com/search?tbm=vid&q=site%3Ainstagram.com+'+enc],
+  vimeo:['https://vimeo.com/search?q='+enc],
+  dailymotion:['https://www.dailymotion.com/search/'+enc]
+ };
+ (urls[selected]||urls.all).forEach(u=>window.open(u,'_blank'));
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+import { firebaseConfig, vapidKey } from './firebase-config.js';
+const status=document.getElementById('notifyStatus');document.getElementById('enableNotifications').addEventListener('click',async()=>{const channelId=document.getElementById('channelId').value.trim();if(!/^UC[A-Za-z0-9_-]{20,}$/.test(channelId)){status.textContent='Enter a valid public YouTube Channel ID starting with UC.';return;}if(!('Notification'in window)||!('serviceWorker'in navigator)){status.textContent='This browser does not support web push.';return;}try{status.textContent='Requesting notification permission…';const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Notification permission was not granted.';return;}if(!(await isSupported()))throw new Error('Firebase Messaging is not supported in this browser.');const app=initializeApp(firebaseConfig);const messaging=getMessaging(app);const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js');const token=await getToken(messaging,{vapidKey,serviceWorkerRegistration:registration});if(!token)throw new Error('Could not obtain a push token.');const response=await fetch('/.netlify/functions/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,channelId})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Subscription failed');status.textContent='Notifications enabled for this YouTube channel on this device.';}catch(e){status.textContent='Setup error: '+e.message;}});
+</script>
+</body></html>
