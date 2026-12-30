@@ -309,12 +309,24 @@ function search(){
  };
  (urls[selected]||urls.all).forEach(u=>window.open(u,'_blank'));
 }
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}
+if('serviceWorker' in navigator){
+ window.addEventListener('load',async()=>{
+  try{
+   const reg=await navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'});
+   reg.update().catch(()=>{});
+   const check=()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})};
+   document.addEventListener('visibilitychange',check);
+   setInterval(check,60*60*1000);
+   let refreshing=false;
+   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;window.location.reload()}});
+  }catch(e){console.warn('Service worker registration failed',e)}
+ });
+}
 </script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 import { firebaseConfig, vapidKey } from './firebase-config.js';
-const status=document.getElementById('notifyStatus');document.getElementById('enableNotifications').addEventListener('click',async()=>{const channelId=document.getElementById('channelId').value.trim();if(!/^UC[A-Za-z0-9_-]{20,}$/.test(channelId)){status.textContent='Enter a valid public YouTube Channel ID starting with UC.';return;}if(!('Notification'in window)||!('serviceWorker'in navigator)){status.textContent='This browser does not support web push.';return;}try{status.textContent='Requesting notification permission…';const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Notification permission was not granted.';return;}if(!(await isSupported()))throw new Error('Firebase Messaging is not supported in this browser.');const app=initializeApp(firebaseConfig);const messaging=getMessaging(app);const registration=await navigator.serviceWorker.register('./firebase-messaging-sw.js');const token=await getToken(messaging,{vapidKey,serviceWorkerRegistration:registration});if(!token)throw new Error('Could not obtain a push token.');const response=await fetch('/.netlify/functions/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,channelId})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Subscription failed');status.textContent='Notifications enabled for this YouTube channel on this device.';}catch(e){status.textContent='Setup error: '+e.message;}});
+const status=document.getElementById('notifyStatus');document.getElementById('enableNotifications').addEventListener('click',async()=>{const channelId=document.getElementById('channelId').value.trim();if(!/^UC[A-Za-z0-9_-]{20,}$/.test(channelId)){status.textContent='Enter a valid public YouTube Channel ID starting with UC.';return;}if(!('Notification'in window)||!('serviceWorker'in navigator)){status.textContent='This browser does not support web push.';return;}try{status.textContent='Requesting notification permission…';const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Notification permission was not granted.';return;}if(!(await isSupported()))throw new Error('Firebase Messaging is not supported in this browser.');const app=initializeApp(firebaseConfig);const messaging=getMessaging(app);const registration=await navigator.serviceWorker.ready;const token=await getToken(messaging,{vapidKey,serviceWorkerRegistration:registration});if(!token)throw new Error('Could not obtain a push token.');const response=await fetch('/.netlify/functions/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,channelId})});const result=await response.json();if(!response.ok)throw new Error(result.error||'Subscription failed');status.textContent='Notifications enabled for this YouTube channel on this device.';}catch(e){status.textContent='Setup error: '+e.message;}});
 </script>
 </body></html>
